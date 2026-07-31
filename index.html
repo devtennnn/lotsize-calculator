@@ -8,41 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBrgqV1R-htB_2evSmqi7zWAaCoo7KlKMw",
-    authDomain: "tradingagent-40c3d.firebaseapp.com",
-    projectId: "tradingagent-40c3d",
-    storageBucket: "tradingagent-40c3d.firebasestorage.app",
-    messagingSenderId: "160703963296",
-    appId: "1:160703963296:web:0436599f8d63e9a52469c5",
-    measurementId: "G-M9K1R2HVWN"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-
-  // Protect index.html page
-  onAuthStateChanged(auth, (user) => {
-    if (!user) {
-      // User is not signed in -> redirect to login page
-      window.location.href = "login.html";
-    } else {
-      // Optional: Display logged in email in UI
-      const userDisplay = document.getElementById('userEmail');
-      if (userDisplay) userDisplay.innerText = user.email;
-    }
-  });
-
-  // Attach logout function to window for click events
-  window.handleLogout = async function() {
-    await signOut(auth);
-    window.location.href = "login.html";
-  };
-</script>
   <script>
     tailwind.config = {
       theme: {
@@ -53,6 +18,45 @@
         }
       }
     }
+  </script>
+
+  <!-- ================= FIREBASE AUTHENTICATION GUARD ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBrgqV1R-htB_2evSmqi7zWAaCoo7KlKMw",
+      authDomain: "tradingagent-40c3d.firebaseapp.com",
+      projectId: "tradingagent-40c3d",
+      storageBucket: "tradingagent-40c3d.firebasestorage.app",
+      messagingSenderId: "160703963296",
+      appId: "1:160703963296:web:0436599f8d63e9a52469c5",
+      measurementId: "G-M9K1R2HVWN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Auth Guard: Redirect unauthenticated users to login.html
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+      } else {
+        const userDisplay = document.getElementById('userEmail');
+        if (userDisplay) userDisplay.innerText = user.email;
+      }
+    });
+
+    // Expose Logout function to global window scope
+    window.handleLogout = async function() {
+      try {
+        await signOut(auth);
+        window.location.href = "login.html";
+      } catch (err) {
+        console.error("Logout error:", err);
+      }
+    };
   </script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex items-center justify-center p-4">
@@ -76,15 +80,11 @@
 
       <!-- Warning Text Body (Khmer & English) -->
       <div class="space-y-3 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
-        <!-- Khmer Text -->
         <p>
           <strong class="text-amber-400">🇰🇭 ភាសាខ្មែរ៖</strong><br>
           យុទ្ធសាស្ត្រ Stochastic Scalping មិនទទួលបានជោគជ័យ ១០០% នោះទេ។ សូមជួញដូរដោយប្រុងប្រយ័ត្ន និងទទួលខុសត្រូវលើហានិភ័យដោយខ្លួនឯង!
         </p>
-        
         <hr class="border-slate-800">
-
-        <!-- English Text -->
         <p>
           <strong class="text-sky-400">🇬🇧 English:</strong><br>
           Stochastic scalping strategy is not 100% accurate. Please trade carefully and manage your own risk at all times.
@@ -92,16 +92,17 @@
       </div>
 
       <!-- Action Button -->
-      <button type="button" onclick="closeRiskModal()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg active:scale-95">
+      <button type="button" onclick="acceptRiskAndClose()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg active:scale-95">
         I Understand & Accept Risk / ខ្ញុំយល់ព្រម
       </button>
 
     </div>
   </div>
 
+  <!-- ================= MAIN SUITE CONTAINER ================= -->
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md my-6">
     
-    <!-- Header -->
+    <!-- Header with User Email & Logout Button -->
     <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="p-2 bg-sky-500/10 border border-sky-500/20 rounded-xl text-sky-400">
@@ -114,7 +115,14 @@
           <p class="text-xs text-slate-400" id="headerSubTitle">Page 1: Lot Size Calculator</p>
         </div>
       </div>
-      <span class="px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full">v4.1</span>
+
+      <!-- Account Info & Logout Button -->
+      <div class="flex items-center gap-2">
+        <span id="userEmail" class="text-[10px] text-slate-400 truncate max-w-[90px] hidden sm:inline">User</span>
+        <button type="button" onclick="handleLogout()" title="Logout" class="px-2.5 py-1 text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg transition-all active:scale-95">
+          🚪 Logout
+        </button>
+      </div>
     </div>
 
     <!-- Navigation Tabs Switcher (Page 1 vs Page 2) -->
@@ -220,12 +228,17 @@
     <!-- ================= PAGE 2: STOCHASTIC SCALP HELPER ================= -->
     <div id="page2" class="p-6 space-y-5 hidden">
       
-      <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-300">
-        💡 <b>Stochastic Strategy Rules:</b> 
-        <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
-          <li><b>BUY Signal:</b> Stoch &le; 10 (Oversold Area)</li>
-          <li><b>SELL Signal:</b> Stoch &ge; 90 (Overbought Area)</li>
-        </ul>
+      <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-300 flex justify-between items-start gap-2">
+        <div>
+          💡 <b>Stochastic Strategy Rules:</b> 
+          <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
+            <li><b>BUY Signal:</b> Stoch &le; 10 (Oversold Area)</li>
+            <li><b>SELL Signal:</b> Stoch &ge; 90 (Overbought Area)</li>
+          </ul>
+        </div>
+        <button type="button" onclick="showRiskModal()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2 py-1 rounded border border-amber-500/30 whitespace-nowrap">
+          ⚠️ View Warning
+        </button>
       </div>
 
       <div>
@@ -287,7 +300,7 @@
     let accountType = 'USD';
     let currentLiveGoldPrice = 0;
 
-    // --- Page Switcher Function with Popup Alert ---
+    // --- Page Switcher Function with Daily LocalStorage Check ---
     function switchPage(pageNum) {
       activePage = pageNum;
       const page1 = document.getElementById('page1');
@@ -303,8 +316,8 @@
         tabBtn2.className = "py-2 text-xs font-semibold rounded-xl transition-all text-slate-400 hover:text-slate-200";
         headerSubTitle.innerText = "Page 1: Lot Size Calculator";
       } else {
-        // Show Risk Modal when switching to Page 2
-        showRiskModal();
+        // Check if user already accepted risk within 24 hours
+        checkAndShowRiskModal();
 
         page2.classList.remove('hidden');
         page1.classList.add('hidden');
@@ -320,12 +333,23 @@
       }
     }
 
-    // --- Modal Functions ---
+    // --- LocalStorage & Modal Logic ---
+    function checkAndShowRiskModal() {
+      const lastAcceptedTime = localStorage.getItem('stochRiskAcceptedTime');
+      const currentTime = new Date().getTime();
+      const oneDayInMs = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
+      if (!lastAcceptedTime || (currentTime - parseInt(lastAcceptedTime)) > oneDayInMs) {
+        showRiskModal();
+      }
+    }
+
     function showRiskModal() {
       document.getElementById('riskModal').classList.remove('hidden');
     }
 
-    function closeRiskModal() {
+    function acceptRiskAndClose() {
+      localStorage.setItem('stochRiskAcceptedTime', new Date().getTime().toString());
       document.getElementById('riskModal').classList.add('hidden');
     }
 
