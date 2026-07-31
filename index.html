@@ -8,6 +8,41 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBrgqV1R-htB_2evSmqi7zWAaCoo7KlKMw",
+    authDomain: "tradingagent-40c3d.firebaseapp.com",
+    projectId: "tradingagent-40c3d",
+    storageBucket: "tradingagent-40c3d.firebasestorage.app",
+    messagingSenderId: "160703963296",
+    appId: "1:160703963296:web:0436599f8d63e9a52469c5",
+    measurementId: "G-M9K1R2HVWN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Protect index.html page
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      // User is not signed in -> redirect to login page
+      window.location.href = "login.html";
+    } else {
+      // Optional: Display logged in email in UI
+      const userDisplay = document.getElementById('userEmail');
+      if (userDisplay) userDisplay.innerText = user.email;
+    }
+  });
+
+  // Attach logout function to window for click events
+  window.handleLogout = async function() {
+    await signOut(auth);
+    window.location.href = "login.html";
+  };
+</script>
   <script>
     tailwind.config = {
       theme: {
