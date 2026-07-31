@@ -1,0 +1,67 @@
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+  import { 
+    getAuth, 
+    signInWithEmailAndPassword, 
+    createUserWithEmailAndPassword,
+    onAuthStateChanged 
+  } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBrgqV1R-htB_2evSmqi7zWAaCoo7KlKMw",
+    authDomain: "tradingagent-40c3d.firebaseapp.com",
+    projectId: "tradingagent-40c3d",
+    storageBucket: "tradingagent-40c3d.firebasestorage.app",
+    messagingSenderId: "160703963296",
+    appId: "1:160703963296:web:0436599f8d63e9a52469c5",
+    measurementId: "G-M9K1R2HVWN"
+  };
+
+  // Initialize Firebase & Auth
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // If already logged in, redirect to main app immediately
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  // Expose login handler to global window scope so HTML onsubmit can trigger it
+  window.handleLogin = async function(event) {
+    event.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const alertMsg = document.getElementById('alertMsg');
+
+    try {
+      // 1. Try to sign in existing user
+      await signInWithEmailAndPassword(auth, email, password);
+      showAlert("Login successful! Redirecting...", "success");
+    } catch (error) {
+      // 2. If user doesn't exist, create account automatically (or handle wrong password)
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showAlert("Account created successfully! Redirecting...", "success");
+        } catch (createError) {
+          showAlert(createError.message, "error");
+        }
+      } else {
+        showAlert(error.message, "error");
+      }
+    }
+  };
+
+  function showAlert(message, type) {
+    const alertMsg = document.getElementById('alertMsg');
+    alertMsg.innerText = message;
+    alertMsg.classList.remove('hidden');
+    if (type === 'success') {
+      alertMsg.className = "p-3 rounded-xl text-xs border bg-emerald-500/10 border-emerald-500/20 text-emerald-400 block mb-4";
+    } else {
+      alertMsg.className = "p-3 rounded-xl text-xs border bg-rose-500/10 border-rose-500/20 text-rose-400 block mb-4";
+    }
+  }
+</script>
