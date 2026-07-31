@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forex & Gold Lot Size Calculator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Kantumruy Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Kantumruy Pro', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
+    
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-sky-500/10 border border-sky-500/20 rounded-xl text-sky-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-100">Lot Size Calculator</h1>
+          <p class="text-xs text-slate-400">USD & USDC (Cent) Supported</p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full">v2.1</span>
+    </div>
+
+    <div class="p-6 space-y-5">
+      
+      <!-- Account Type Options (USD vs USDC) -->
+      <div>
+        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Account Currency / Type</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btnUSD" onclick="setAccountType('USD')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-sky-500/10 border-sky-500 text-sky-400">
+            <span>💵</span> USD (Standard)
+          </button>
+          <button type="button" id="btnUSDC" onclick="setAccountType('USDC')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200">
+            <span>🪙</span> USDC (Cent)
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Selection -->
+      <div>
+        <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">របៀបគណនា Stop Loss</label>
+        <select id="mode" onchange="toggleMode()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-sky-500 transition-colors">
+          <option value="price">Gold (XAU/USD) តាម Price (Entry & SL)</option>
+          <option value="pips">បញ្ចូល Stop Loss ជា Pips/Points</option>
+        </select>
+      </div>
+
+      <!-- Account Balance & Risk % -->
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label id="balanceLabel" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Account Balance ($ USD)</label>
+          <input type="number" id="balance" placeholder="1000" value="1000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition-colors">
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">Risk Percentage (%)</label>
+            <div class="flex gap-1">
+              <button type="button" onclick="setRisk(1)" class="px-2 py-0.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">1%</button>
+              <button type="button" onclick="setRisk(2)" class="px-2 py-0.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">2%</button>
+              <button type="button" onclick="setRisk(3)" class="px-2 py-0.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">3%</button>
+              <button type="button" onclick="setRisk(5)" class="px-2 py-0.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">5%</button>
+            </div>
+          </div>
+          <input type="number" id="risk" step="0.1" placeholder="1" value="1" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition-colors">
+        </div>
+      </div>
+
+      <!-- Mode 1: Price Inputs -->
+      <div id="priceGroup" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Entry Price ($)</label>
+            <input type="number" id="entryPrice" step="0.01" placeholder="2650.00" value="2650.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition-colors">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Stop Loss Price ($)</label>
+            <input type="number" id="stopPrice" step="0.01" placeholder="2645.00" value="2645.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition-colors">
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Pip Inputs -->
+      <div id="pipsGroup" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Pairs / Instrument</label>
+          <select id="instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-sky-500 transition-colors">
+            <option value="1">XAU/USD (Gold - 1 Point = $1/Lot)</option>
+            <option value="10">Forex Standard Pairs (1 Pip = $10/Lot)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Stop Loss (Pips / Points)</label>
+          <input type="number" id="stoplossPips" placeholder="50" value="50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition-colors">
+        </div>
+      </div>
+
+      <!-- Calculate Button -->
+      <button onclick="calculateLotSize()" class="w-full py-3 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-sky-500/20 active:scale-[0.99] transition-all">
+        គណនា Lot Size
+      </button>
+
+      <!-- Output Display Box -->
+      <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-4 space-y-3">
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-slate-400">Risk Amount</span>
+          <span id="riskAmount" class="font-medium text-slate-200">$0.00</span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-slate-400">Stop Distance</span>
+          <span id="slDistance" class="font-medium text-slate-200">0.00 $</span>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+          <span class="text-sm font-semibold text-slate-300">Recommended Lot</span>
+          <span id="lotSize" class="text-xl font-bold text-emerald-400">0.00 Lots</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let accountType = 'USD'; // Default Account Type
+
+    function setAccountType(type) {
+      accountType = type;
+      const btnUSD = document.getElementById('btnUSD');
+      const btnUSDC = document.getElementById('btnUSDC');
+      const balanceLabel = document.getElementById('balanceLabel');
+
+      if (type === 'USD') {
+        btnUSD.className = "py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-sky-500/10 border-sky-500 text-sky-400";
+        btnUSDC.className = "py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200";
+        balanceLabel.innerText = "Account Balance ($ USD)";
+      } else {
+        btnUSDC.className = "py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-amber-500/10 border-amber-500 text-amber-400";
+        btnUSD.className = "py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-2 bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200";
+        balanceLabel.innerText = "Account Balance (USDC / Cents)";
+      }
+      calculateLotSize();
+    }
+
+    function setRisk(value) {
+      document.getElementById('risk').value = value;
+      calculateLotSize();
+    }
+
+    function toggleMode() {
+      const mode = document.getElementById('mode').value;
+      const priceGroup = document.getElementById('priceGroup');
+      const pipsGroup = document.getElementById('pipsGroup');
+
+      if (mode === 'price') {
+        priceGroup.classList.remove('hidden');
+        pipsGroup.classList.add('hidden');
+      } else {
+        priceGroup.classList.add('hidden');
+        pipsGroup.classList.remove('hidden');
+      }
+    }
+
+    function calculateLotSize() {
+      const balance = parseFloat(document.getElementById('balance').value) || 0;
+      const riskPercent = parseFloat(document.getElementById('risk').value) || 0;
+      const mode = document.getElementById('mode').value;
+
+      if (balance <= 0 || riskPercent <= 0) {
+        return;
+      }
+
+      const riskAmount = balance * (riskPercent / 100);
+      let slDistance = 0;
+      let lotSize = 0;
+
+      if (mode === 'price') {
+        const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
+        const stopPrice = parseFloat(document.getElementById('stopPrice').value) || 0;
+
+        if (entryPrice <= 0 || stopPrice <= 0 || entryPrice === stopPrice) {
+          return;
+        }
+
+        slDistance = Math.abs(entryPrice - stopPrice);
+
+        // សម្រាប់ Standard USD vs Cent (USDC) Account
+        if (accountType === 'USD') {
+          // Standard Lot Gold: $1 move = $100 per 1 Lot
+          lotSize = riskAmount / (slDistance * 100);
+          document.getElementById('riskAmount').innerText = '$' + riskAmount.toFixed(2);
+        } else {
+          // Cent Lot Gold (USDC): 1 Cent Lot value is 100x smaller (1 Cent Lot Gold = $1/point)
+          lotSize = riskAmount / (slDistance * 1);
+          document.getElementById('riskAmount').innerText = riskAmount.toFixed(0) + ' USDC';
+        }
+
+        document.getElementById('slDistance').innerText = slDistance.toFixed(2) + ' $';
+      } else {
+        const stopLossPips = parseFloat(document.getElementById('stoplossPips').value) || 0;
+        const multiplier = parseFloat(document.getElementById('instrument').value);
+
+        if (stopLossPips <= 0) return;
+
+        slDistance = stopLossPips;
+
+        if (accountType === 'USD') {
+          lotSize = riskAmount / (stopLossPips * multiplier);
+          document.getElementById('riskAmount').innerText = '$' + riskAmount.toFixed(2);
+        } else {
+          // Cent Account Multiplier adjustment
+          lotSize = riskAmount / (stopLossPips * (multiplier / 100));
+          document.getElementById('riskAmount').innerText = riskAmount.toFixed(0) + ' USDC';
+        }
+
+        document.getElementById('slDistance').innerText = slDistance.toFixed(1) + ' Pips/Pts';
+      }
+
+      document.getElementById('lotSize').innerText = lotSize.toFixed(2) + ' Lots';
+    }
+  </script>
+
+</body>
+</html>
