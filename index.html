@@ -20,7 +20,6 @@
     }
   </script>
 
-  <!-- Custom Ambient Web Background Styling -->
   <style>
     .bg-trading-mesh {
       background-color: #030712;
@@ -40,11 +39,9 @@
 </head>
 <body class="bg-trading-mesh grid-pattern text-slate-100 font-sans min-h-screen flex flex-col items-center justify-between p-4">
 
-  <!-- ================= POPUP WARNING MODAL FOR PAGE 2 ================= -->
+  <!-- ================= POPUP WARNING MODAL ================= -->
   <div id="riskModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden transition-opacity">
     <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
-      
-      <!-- Icon & Title -->
       <div class="flex items-center gap-3">
         <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-400">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +54,6 @@
         </div>
       </div>
 
-      <!-- Warning Text Body (Khmer & English) -->
       <div class="space-y-3 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
         <p>
           <strong class="text-amber-400">🇰🇭 ភាសាខ្មែរ៖</strong><br>
@@ -70,18 +66,15 @@
         </p>
       </div>
 
-      <!-- Action Button -->
       <button type="button" onclick="acceptRiskAndClose()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-lg active:scale-95">
         I Understand & Accept Risk / ខ្ញុំយល់ព្រម
       </button>
-
     </div>
   </div>
 
-  <!-- Spacer to keep central layout balanced -->
   <div></div>
 
-  <!-- ================= MAIN SUITE CONTAINER ================= -->
+  <!-- ================= MAIN APP CONTAINER ================= -->
   <div class="w-full max-w-md bg-slate-900/90 border border-slate-800/80 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl my-auto">
     
     <!-- Header -->
@@ -97,7 +90,7 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs Switcher (Page 1 vs Page 2) -->
+    <!-- Navigation Tabs Switcher -->
     <div class="bg-slate-950/80 p-1.5 border-b border-slate-800 grid grid-cols-2 gap-1">
       <button id="tabBtn1" onclick="switchPage(1)" class="py-2 text-xs font-semibold rounded-xl transition-all bg-sky-500 text-white shadow-md">
         📊 Page 1: Lot Calculator
@@ -114,7 +107,7 @@
           <span id="liveStatusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span id="liveStatusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
         </span>
-        <span class="text-xs font-semibold text-slate-300">Live Gold:</span>
+        <span class="text-xs font-semibold text-slate-300" id="liveStatusLabel">Live Gold:</span>
       </div>
       <div class="flex items-center gap-3">
         <span id="liveGoldPrice" class="font-mono font-bold text-sm text-amber-400">Connecting...</span>
@@ -126,8 +119,6 @@
 
     <!-- ================= PAGE 1: LOT SIZE CALCULATOR ================= -->
     <div id="page1" class="p-6 space-y-5">
-      
-      <!-- Account Type Options (USD vs USDC) -->
       <div>
         <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Account Currency / Type</label>
         <div class="grid grid-cols-2 gap-3">
@@ -140,7 +131,6 @@
         </div>
       </div>
 
-      <!-- Balance & Risk Inputs -->
       <div class="grid grid-cols-1 gap-4">
         <div>
           <label id="balanceLabel" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Account Balance ($ USD)</label>
@@ -160,7 +150,6 @@
         </div>
       </div>
 
-      <!-- Price Inputs -->
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -174,7 +163,6 @@
         </div>
       </div>
 
-      <!-- Output Display Box -->
       <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-3">
         <div class="flex justify-between items-center text-sm">
           <span class="text-slate-400">Risk Amount</span>
@@ -194,18 +182,16 @@
           </div>
         </div>
       </div>
-
     </div>
 
     <!-- ================= PAGE 2: STOCHASTIC SCALP HELPER ================= -->
     <div id="page2" class="p-6 space-y-5 hidden">
-      
       <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-300 flex justify-between items-start gap-2">
         <div>
           💡 <b>Stochastic Strategy Rules:</b> 
           <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
-            <li><b>BUY Signal:</b> Stoch &le; 10 (Oversold Area)</li>
-            <li><b>SELL Signal:</b> Stoch &ge; 90 (Overbought Area)</li>
+            <li><b>BUY Signal:</b> AI &le; 10 (Oversold)</li>
+            <li><b>SELL Signal:</b> AI &ge; 90 (Overbought)</li>
           </ul>
         </div>
         <button type="button" onclick="showRiskModal()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2 py-1 rounded border border-amber-500/30 whitespace-nowrap">
@@ -218,9 +204,7 @@
         <input type="number" id="scalpEntryPrice" step="0.01" placeholder="2650.00" oninput="calculateScalpTargets()" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-500 transition-colors">
       </div>
 
-      <!-- Buy & Sell Scalp Target Cards -->
       <div class="space-y-4">
-        
         <!-- BUY Plan -->
         <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 space-y-2">
           <div class="flex justify-between items-center border-b border-emerald-500/20 pb-2">
@@ -236,7 +220,7 @@
             <span id="buyTP1" class="font-mono font-bold text-emerald-400">$0.00</span>
           </div>
           <div class="flex justify-between text-xs">
-            <span class="text-slate-400">Target TP2 ($6.00 / 90 Stoch):</span>
+            <span class="text-slate-400">Target TP2 ($6.00):</span>
             <span id="buyTP2" class="font-mono font-bold text-emerald-300">$0.00</span>
           </div>
         </div>
@@ -256,13 +240,11 @@
             <span id="sellTP1" class="font-mono font-bold text-emerald-400">$0.00</span>
           </div>
           <div class="flex justify-between text-xs">
-            <span class="text-slate-400">Target TP2 ($6.00 / 10 Stoch):</span>
+            <span class="text-slate-400">Target TP2 ($6.00):</span>
             <span id="sellTP2" class="font-mono font-bold text-emerald-300">$0.00</span>
           </div>
         </div>
-
       </div>
-
     </div>
 
     <!-- Container Copyright Footer -->
@@ -271,20 +253,14 @@
         Copyright © 2026 <span class="text-sky-400 font-bold">TENTENNNN0719</span>. All rights reserved.
       </p>
     </div>
-
   </div>
-
-  <!-- Page Bottom Copyright Line -->
-  <footer class="py-4 text-center">
-    <p class="text-xs text-slate-600 font-medium">
-      Created & Maintained by <span class="text-slate-400 font-semibold">TENTENNNN0719</span>
-    </p>
-  </footer>
 
   <script>
     let activePage = 1;
     let accountType = 'USD';
     let currentLiveGoldPrice = 0;
+    let ws = null;
+    let reconnectTimer = null;
 
     function switchPage(pageNum) {
       activePage = pageNum;
@@ -334,36 +310,70 @@
       document.getElementById('riskModal').classList.add('hidden');
     }
 
+    // High-reliability WebSocket listener with auto-reconnect
     function connectLiveGoldStream() {
+      if (ws) {
+        ws.close();
+      }
+
       const livePriceEl = document.getElementById('liveGoldPrice');
-      const ws = new WebSocket('wss://stream.binance.com:9443/ws/paxgusdt@ticker');
+      const liveStatusDot = document.getElementById('liveStatusDot');
+      const liveStatusPing = document.getElementById('liveStatusPing');
+
+      // Uses Binance PAXG/USDT (Gold Token) stream
+      ws = new WebSocket('wss://stream.binance.com:9443/ws/paxgusdt@miniTicker');
+
+      ws.onopen = () => {
+        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+        liveStatusPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+      };
 
       ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data && data.c) {
-          const price = parseFloat(data.c);
-          
-          if (currentLiveGoldPrice !== 0) {
-            livePriceEl.className = price > currentLiveGoldPrice 
-              ? "font-mono font-bold text-sm text-emerald-400 transition-colors" 
-              : "font-mono font-bold text-sm text-rose-400 transition-colors";
-          }
+        try {
+          const data = JSON.parse(event.data);
+          const price = parseFloat(data.c); // Closing price tick
 
-          currentLiveGoldPrice = price;
-          livePriceEl.innerText = '$' + price.toFixed(2);
+          if (!isNaN(price) && price > 0) {
+            if (currentLiveGoldPrice !== 0) {
+              livePriceEl.className = price >= currentLiveGoldPrice 
+                ? "font-mono font-bold text-sm text-emerald-400 transition-colors" 
+                : "font-mono font-bold text-sm text-rose-400 transition-colors";
+            }
 
-          if (!document.getElementById('entryPrice').value) {
-            document.getElementById('entryPrice').value = price.toFixed(2);
-            calculateLotSize();
+            currentLiveGoldPrice = price;
+            livePriceEl.innerText = '$' + price.toFixed(2);
+
+            // Auto-fill inputs if empty
+            const entryInput = document.getElementById('entryPrice');
+            const scalpInput = document.getElementById('scalpEntryPrice');
+
+            if (!entryInput.value) {
+              entryInput.value = price.toFixed(2);
+              calculateLotSize();
+            }
+
+            if (!scalpInput.value) {
+              scalpInput.value = price.toFixed(2);
+              calculateScalpTargets();
+            }
           }
-          if (!document.getElementById('scalpEntryPrice').value) {
-            document.getElementById('scalpEntryPrice').value = price.toFixed(2);
-            calculateScalpTargets();
-          }
+        } catch (e) {
+          console.error("Stream parse error:", e);
         }
       };
 
-      ws.onclose = () => setTimeout(connectLiveGoldStream, 3000);
+      ws.onerror = (err) => {
+        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
+        liveStatusPing.className = "hidden";
+      };
+
+      ws.onclose = () => {
+        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500";
+        liveStatusPing.className = "hidden";
+        // Auto reconnect after 2 seconds
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectLiveGoldStream, 2000);
+      };
     }
 
     function useLivePrice() {
