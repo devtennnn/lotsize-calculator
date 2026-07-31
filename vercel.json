@@ -1,7 +1,0 @@
-{
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/login" },
-    { "source": "/login", "destination": "/login.html" }
-  ]
-}
