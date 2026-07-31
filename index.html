@@ -35,11 +35,58 @@
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     }
+
+    @keyframes shrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    .progress-bar-fill {
+      animation: shrink 5s linear forwards;
+    }
   </style>
 </head>
 <body class="bg-trading-mesh grid-pattern text-slate-100 font-sans min-h-screen flex flex-col items-center justify-between p-4">
 
-  <!-- ================= POPUP WARNING MODAL ================= -->
+  <!-- ================= AUTO-CLOSE WELCOME POPUP ================= -->
+  <div id="welcomeModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+    <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="flex items-center gap-3">
+        <div class="p-3 bg-sky-500/10 border border-sky-500/30 rounded-xl text-sky-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-100">Welcome Trader! 👋</h3>
+          <p class="text-xs text-sky-400 font-medium">XAUUSD Trading Suite Ready</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
+        <p class="text-slate-200">
+          <strong>⚡ High-Precision Trading Suite</strong>
+        </p>
+        <p class="text-slate-400">
+          Real-time Gold updates enabled. Calculate position sizing & scalp setups instantly.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <span class="text-[11px] text-slate-400 font-mono">Closing in <span id="welcomeTimer" class="text-sky-400 font-bold">5</span>s...</span>
+        <button type="button" onclick="closeWelcomeModal()" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-lg active:scale-95">
+          Got it!
+        </button>
+      </div>
+
+      <!-- Auto-close visual progress bar -->
+      <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-800">
+        <div class="h-full bg-sky-500 progress-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RISK WARNING MODAL ================= -->
   <div id="riskModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden transition-opacity">
     <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
       <div class="flex items-center gap-3">
@@ -190,8 +237,8 @@
         <div>
           💡 <b>Stochastic Strategy Rules:</b> 
           <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-300">
-            <li><b>BUY Signal:</b> AI &le; 10 (Oversold)</li>
-            <li><b>SELL Signal:</b> AI &ge; 90 (Overbought)</li>
+            <li><b>BUY Signal:</b> Stoch &le; 10 (Oversold)</li>
+            <li><b>SELL Signal:</b> Stoch &ge; 90 (Overbought)</li>
           </ul>
         </div>
         <button type="button" onclick="showRiskModal()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2 py-1 rounded border border-amber-500/30 whitespace-nowrap">
@@ -220,7 +267,7 @@
             <span id="buyTP1" class="font-mono font-bold text-emerald-400">$0.00</span>
           </div>
           <div class="flex justify-between text-xs">
-            <span class="text-slate-400">Target TP2 ($6.00):</span>
+            <span class="text-slate-400">Target TP2 ($6.00 / 90 Stoch):</span>
             <span id="buyTP2" class="font-mono font-bold text-emerald-300">$0.00</span>
           </div>
         </div>
@@ -240,7 +287,7 @@
             <span id="sellTP1" class="font-mono font-bold text-emerald-400">$0.00</span>
           </div>
           <div class="flex justify-between text-xs">
-            <span class="text-slate-400">Target TP2 ($6.00):</span>
+            <span class="text-slate-400">Target TP2 ($6.00 / 10 Stoch):</span>
             <span id="sellTP2" class="font-mono font-bold text-emerald-300">$0.00</span>
           </div>
         </div>
@@ -255,13 +302,43 @@
     </div>
   </div>
 
+  <footer class="py-4 text-center">
+    <p class="text-xs text-slate-600 font-medium">
+      Created & Maintained by <span class="text-slate-400 font-semibold">TENTENNNN0719</span>
+    </p>
+  </footer>
+
   <script>
     let activePage = 1;
     let accountType = 'USD';
     let currentLiveGoldPrice = 0;
-    let ws = null;
-    let reconnectTimer = null;
+    let pricePollInterval = null;
+    let welcomeCountdown = 5;
+    let welcomeTimerInterval = null;
 
+    // --- Welcome Modal Auto-Close Logic ---
+    function startWelcomeTimer() {
+      const timerEl = document.getElementById('welcomeTimer');
+      welcomeTimerInterval = setInterval(() => {
+        welcomeCountdown--;
+        if (timerEl) timerEl.innerText = welcomeCountdown;
+        
+        if (welcomeCountdown <= 0) {
+          closeWelcomeModal();
+        }
+      }, 1000);
+    }
+
+    function closeWelcomeModal() {
+      if (welcomeTimerInterval) clearInterval(welcomeTimerInterval);
+      const modal = document.getElementById('welcomeModal');
+      if (modal) {
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 300);
+      }
+    }
+
+    // --- Page Switching Logic ---
     function switchPage(pageNum) {
       activePage = pageNum;
       const page1 = document.getElementById('page1');
@@ -310,70 +387,74 @@
       document.getElementById('riskModal').classList.add('hidden');
     }
 
-    // High-reliability WebSocket listener with auto-reconnect
-    function connectLiveGoldStream() {
-      if (ws) {
-        ws.close();
-      }
-
+    // --- Live Price Fetcher (REST API Polling with Fallbacks) ---
+    async function fetchLiveGoldPrice() {
       const livePriceEl = document.getElementById('liveGoldPrice');
       const liveStatusDot = document.getElementById('liveStatusDot');
       const liveStatusPing = document.getElementById('liveStatusPing');
 
-      // Uses Binance PAXG/USDT (Gold Token) stream
-      ws = new WebSocket('wss://stream.binance.com:9443/ws/paxgusdt@miniTicker');
+      let price = 0;
 
-      ws.onopen = () => {
-        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
-        liveStatusPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
-      };
+      // Primary Endpoint: Binance REST
+      try {
+        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+        if (res.ok) {
+          const data = await res.json();
+          price = parseFloat(data.price);
+        }
+      } catch (e) {
+        console.warn("Primary API unreachable, using fallback...");
+      }
 
-      ws.onmessage = (event) => {
+      // Fallback Endpoint: Binance US
+      if (!price || price === 0) {
         try {
-          const data = JSON.parse(event.data);
-          const price = parseFloat(data.c); // Closing price tick
-
-          if (!isNaN(price) && price > 0) {
-            if (currentLiveGoldPrice !== 0) {
-              livePriceEl.className = price >= currentLiveGoldPrice 
-                ? "font-mono font-bold text-sm text-emerald-400 transition-colors" 
-                : "font-mono font-bold text-sm text-rose-400 transition-colors";
-            }
-
-            currentLiveGoldPrice = price;
-            livePriceEl.innerText = '$' + price.toFixed(2);
-
-            // Auto-fill inputs if empty
-            const entryInput = document.getElementById('entryPrice');
-            const scalpInput = document.getElementById('scalpEntryPrice');
-
-            if (!entryInput.value) {
-              entryInput.value = price.toFixed(2);
-              calculateLotSize();
-            }
-
-            if (!scalpInput.value) {
-              scalpInput.value = price.toFixed(2);
-              calculateScalpTargets();
-            }
+          const res = await fetch('https://api.binance.us/api/v3/ticker/price?symbol=PAXGUSD');
+          if (res.ok) {
+            const data = await res.json();
+            price = parseFloat(data.price);
           }
         } catch (e) {
-          console.error("Stream parse error:", e);
+          console.warn("Fallback API failed.");
         }
-      };
+      }
 
-      ws.onerror = (err) => {
+      if (price > 0) {
+        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+        liveStatusPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+
+        if (currentLiveGoldPrice !== 0) {
+          livePriceEl.className = price >= currentLiveGoldPrice 
+            ? "font-mono font-bold text-sm text-emerald-400 transition-colors" 
+            : "font-mono font-bold text-sm text-rose-400 transition-colors";
+        }
+
+        currentLiveGoldPrice = price;
+        livePriceEl.innerText = '$' + price.toFixed(2);
+
+        const entryInput = document.getElementById('entryPrice');
+        const scalpInput = document.getElementById('scalpEntryPrice');
+
+        if (!entryInput.value) {
+          entryInput.value = price.toFixed(2);
+          calculateLotSize();
+        }
+
+        if (!scalpInput.value) {
+          scalpInput.value = price.toFixed(2);
+          calculateScalpTargets();
+        }
+      } else {
         liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
         liveStatusPing.className = "hidden";
-      };
+        livePriceEl.innerText = 'Offline';
+      }
+    }
 
-      ws.onclose = () => {
-        liveStatusDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500";
-        liveStatusPing.className = "hidden";
-        // Auto reconnect after 2 seconds
-        clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(connectLiveGoldStream, 2000);
-      };
+    function startLivePricePolling() {
+      fetchLiveGoldPrice();
+      if (pricePollInterval) clearInterval(pricePollInterval);
+      pricePollInterval = setInterval(fetchLiveGoldPrice, 2000);
     }
 
     function useLivePrice() {
@@ -462,7 +543,8 @@
     }
 
     window.onload = () => {
-      connectLiveGoldStream();
+      startWelcomeTimer();
+      startLivePricePolling();
     };
   </script>
 </body>
